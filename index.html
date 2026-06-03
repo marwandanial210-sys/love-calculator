@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مقياس الحب - على السكة</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ffebee, #fce4ec, #f8bbd0);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* القلوب المتطايرة في الخلفية العامة */
+        .bg-heart {
+            position: absolute;
+            color: rgba(255, 64, 129, 0.2);
+            font-size: 24px;
+            pointer-events: none;
+            bottom: -50px;
+            animation: floatUp 6s linear infinite;
+            z-index: 1;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.7; }
+            90% { opacity: 0.7; }
+            100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* إيموجي النار المتطاير من خلف الصورة */
+        .fire-emoji {
+            position: absolute;
+            pointer-events: none;
+            font-size: 24px;
+            z-index: 5;
+            animation: burnUp 1.5s ease-out forwards;
+        }
+
+        @keyframes burnUp {
+            0% {
+                transform: translate(0, 0) scale(0.5);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--fire-x), -120px) scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        /* تأثير قصاصات الورق الملونة الاحتفالية عند النهاية */
+        .confetti {
+            position: absolute;
+            pointer-events: none;
+            z-index: 999;
+            top: -10px;
+            animation: confettiFall var(--fall-duration, 4s) linear forwards;
+            font-size: var(--confetti-size, 20px);
+        }
+
+        @keyframes confettiFall {
+            0% { transform: translateY(0) translateX(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(105vh) translateX(var(--drift-x, 50px)) rotate(720deg); opacity: 0; }
+        }
+
+        /* كارت الصفحة الرئيسي */
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(5px);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(255, 64, 129, 0.15);
+            text-align: center;
+            width: 380px;
+            position: relative;
+            z-index: 10;
+            animation: fadeInCard 0.8s ease-out;
+        }
+
+        @keyframes fadeInCard {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* حاوية صورة البروفايل */
+        .img-container {
+            width: 140px;
+            height: 140px;
+            margin: 0 auto 15px auto;
+            position: relative;
+        }
+
+        /* صورة البروفايل الدائرية الثابتة مع اهتزاز بسيط */
+        .profile-img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 6px solid white;
+            box-shadow: 
+                0 0 0 calc(2px + var(--fire-glow, 0px)) rgba(255, 64, 129, 0.15),
+                0 0 calc(15px + var(--fire-glow, 0px)) var(--glow-color, rgba(255, 64, 129, 0.3));
+            transition: box-shadow 0.2s ease;
+            position: relative;
+            z-index: 6;
+            animation: gentleShake var(--shake-speed, 0s) infinite linear;
+        }
+
+        @keyframes gentleShake {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(-1px, -0.5px) rotate(-0.5deg); }
+            50% { transform: translate(1px, 0.5px) rotate(0.5deg); }
+            75% { transform: translate(-0.5px, 0.5px) rotate(-0.5deg); }
+            100% { transform: translate(0.5px, -0.5px) rotate(0.5deg); }
+        }
+
+        h2 {
+            color: #2c3e50;
+            margin: 10px 0 5px 0;
+            font-size: 26px;
+            font-weight: bold;
+        }
+
+        .sub-text {
+            color: #7f8c8d;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        /* النسبة المئوية المتدرجة */
+        .percentage {
+            font-size: 76px;
+            font-weight: 900;
+            background: linear-gradient(#ff8a00, #ff3d00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 15px 0;
+            transition: transform 0.1s ease;
+        }
+
+        .status-text {
+            font-size: 16px;
+            color: #555;
+            min-height: 24px;
+            margin-bottom: 25px;
+            font-weight: 500;
+        }
+
+        .emoji-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            font-size: 22px;
+            padding: 0 5px;
+        }
+
+        /* تصميم السلايدر */
+        .slider-container {
+            width: 100%;
+            margin: 20px 0;
+            position: relative;
+            z-index: 20;
+        }
+
+        .slider {
+            direction: ltr;
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: #eee;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: #ff4081;
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+            transition: transform 0.1s ease;
+        }
+
+        /* أنيميشن النبض للزرار داخل الـ Popup */
+        .pulse-btn {
+            animation: pulseAnimation 2s infinite ease-in-out;
+        }
+
+        @keyframes pulseAnimation {
+            0% { transform: scale(1); box-shadow: 0 4px 12px rgba(255, 64, 129, 0.3); }
+            50% { transform: scale(1.04); box-shadow: 0 6px 20px rgba(255, 64, 129, 0.5); }
+            100% { transform: scale(1); box-shadow: 0 4px 12px rgba(255, 64, 129, 0.3); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <div class="img-container" id="avatar-container">
+            <img src="pl6933nnajfg1.jpeg" alt="Profile" class="profile-img" id="profile-pic">
+        </div>
+        
+        <h2>على السكة بتحبيني قد إيه يابت؟ ❤️</h2>
+        <div class="sub-text">قولي الصراحة متخافيش 🔪</div>
+        
+        <div class="percentage" id="percent-display">0%</div>
+        <div class="status-text" id="status-display">حركي المؤشر عشان تقولي المجموع..</div>
+
+        <div class="slider-container">
+            <div class="emoji-row">
+                💯 ❤️ 😍 🥺 😭
+            </div>
+            <input type="range" min="0" max="100" value="0" class="slider" id="love-slider">
+        </div>
+    </div>
+
+    <div class="popup" id="comic-popup" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.6); backdrop-filter: blur(3px); justify-content: center; align-items: center; z-index: 1000; opacity: 0; transition: opacity 0.3s ease;">
+        <div class="popup-content" style="background: white; padding: 25px; border-radius: 25px; text-align: center; width: 340px; box-shadow: 0 15px 35px rgba(0,0,0,0.3); transform: scale(0.7); transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease; opacity: 0;">
+            <img src="" alt="Comic" id="popup-image" style="width: 100%; max-height: 230px; object-fit: contain; border-radius: 15px; margin-bottom: 15px;">
+            <p id="popup-text" style="font-weight: bold; font-size: 18px; margin-bottom: 20px; color: #2c3e50; line-height: 1.4;"></p>
+            <button id="popup-close-btn" onclick="closePopup()" class="pulse-btn" style="background: linear-gradient(135deg, #ff4081, #ff1744); color: white; border: none; padding: 12px 25px; font-size: 16px; border-radius: 25px; cursor: pointer; font-weight: bold; width: 100%; transition: transform 0.2s;">تمام هختار صح 🫣</button>
+        </div>
+    </div>
+
+    <script>
+        const slider = document.getElementById('love-slider');
+        const percentDisplay = document.getElementById('percent-display');
+        const statusDisplay = document.getElementById('status-display');
+        const profilePic = document.getElementById('profile-pic');
+        const avatarContainer = document.getElementById('avatar-container');
+        const popup = document.getElementById('comic-popup');
+        const popupImg = document.getElementById('popup-image');
+        const popupText = document.getElementById('popup-text');
+        const popupCloseBtn = document.getElementById('popup-close-btn');
+
+        const milestones = [
+            { min: 1,  max: 8,   img: '504487127_4171991303030044_4547271485636824762_n.jpg', title: 'جرب تاني بسرعة قبل ما الاقيها! 🔪', status: 'ده مش حب ده شفقة مفيش كلام..' },
+            { min: 9,  max: 18,  img: 'Gemini_Generated_Image_tim9kgtim9kgtim9.png', title: 'هديكي فرصة كمان تصلحي غلطتك 🩸', status: 'هو لو بنحب بعض متوسط ماشي..' },
+            { min: 19, max: 30,  img: 'Gemini_Generated_Image_tufkg5tufkg5tufk.png', title: 'اثبت علشان الموس ميعوركش.. 🪓\nاللهم طولك يا روح هتوديني في داهية!', status: 'معلش توريدها شوية?' },
+            { min: 31, max: 41,  img: '474844267_3876486732679002_1706392359482007898_n.jpg', title: 'أنا أعمل إيه تاني؟! 😭', status: 'قريبة بس لسه مش كفاية!' },
+            { min: 42, max: 52,  img: '4830296b04efa65aef7c63416bc7e8d4.jpg',  title: 'بدأت أشك في العلاقة 😒', status: 'نص بنصة؟ ده مش عدل خاااالص' },
+            { min: 53, max: 63,  img: '605303768_1433002965052056_4872809006110207993_n.jpg',  title: 'حلو يقلبي بس لو نزيد شويه 😎', status: 'قولي الصراحة متخافيش..' },
+            { min: 64, max: 79,  img: 'images.jpeg', title: 'أيوه كده بقى.. فاضل حبة حلوين شايلاهم لمين! 😍', status: 'ماشي ماشي.. بس لسه ناقص' },
+            { min: 80, max: 100, img: 'images (1).jpeg', title: 'وصلناااا! أنا أكتر بكتير ❤️✨', status: 'بموت فيكي يا روحي! 💍' }
+        ];
+
+        let isAutoMoving = false;
+        let fireInterval = null;
+        let audioCtx = null;
+        let romanticMusicTimeout = null;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+        }
+
+        // صوت تكتكة ناعمة مع السحب المباشر
+        function playTickSound() {
+            try {
+                initAudio();
+                let osc = audioCtx.createOscillator();
+                let gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.05);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.05);
+            } catch(e){}
+        }
+
+        // صوت انطلاق المؤشر تلقائياً
+        function playWhooshSound() {
+            try {
+                initAudio();
+                let osc = audioCtx.createOscillator();
+                let gain = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(200, audioCtx.currentTime);
+                osc.frequency.linearRampToValueAtTime(800, audioCtx.currentTime + 0.6);
+                gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+                gain.gain.linearRampToValueAtTime(0.01, audioCtx.currentTime + 0.6);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.6);
+            } catch(e){}
+        }
+
+        // دالة عزف مقطوعة رومانسية حالمة ونقية عند الـ 100%
+        function playRomanticMelody() {
+            try {
+                initAudio();
+                // نوتات موسيقية متتالية متناغمة تعطي إحساساً بالرومانسية والهدوء (فكرة بيانو/جيتار هادئ)
+                const notes = [261.63, 329.63, 392.00, 523.25, 392.00, 329.63, 349.23, 440.00, 523.25, 659.25, 523.25, 440.00, 392.00, 523.25, 587.33, 783.99, 1046.50];
+                const durations = [0.2, 0.2, 0.2, 0.4, 0.2, 0.2, 0.2, 0.2, 0.2, 0.4, 0.2, 0.2, 0.2, 0.2, 0.2, 0.3, 0.8];
+                
+                let timeOffset = audioCtx.currentTime;
+
+                notes.forEach((freq, index) => {
+                    let osc = audioCtx.createOscillator();
+                    let gain = audioCtx.createGain();
+                    
+                    osc.type = 'sine'; // صوت ناعم جداً ونقي يشبه آلات الأجراس الدافئة
+                    osc.frequency.setValueAtTime(freq, timeOffset);
+                    
+                    gain.gain.setValueAtTime(0.12, timeOffset);
+                    gain.gain.exponentialRampToValueAtTime(0.001, timeOffset + durations[index]);
+                    
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    
+                    osc.start(timeOffset);
+                    osc.stop(timeOffset + durations[index]);
+                    
+                    timeOffset += durations[index] - 0.05; // تداخل بسيط لخلق إيقاع انسيابي رائع
+                });
+            } catch(e){}
+        }
+
+        function triggerHaptic(duration) {
+            if (navigator.vibrate) {
+                navigator.vibrate(duration);
+            }
+        }
+
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('bg-heart');
+            const heartIcons = ['❤️', '💖', '💗', '💕', '🌸'];
+            heart.innerText = heartIcons[Math.floor(Math.random() * heartIcons.length)];
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.animationDuration = Math.random() * 3 + 4 + 's';
+            heart.style.fontSize = Math.random() * 20 + 15 + 'px';
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 7000);
+        }
+        setInterval(createHeart, 400);
+
+        function spawnFireEmoji() {
+            const fire = document.createElement('div');
+            fire.classList.add('fire-emoji');
+            fire.innerText = '🔥';
+            fire.style.bottom = '20px';
+            fire.style.left = Math.random() * 60 + 40 + 'px';
+            const randomX = Math.random() * 100 - 50 + 'px';
+            fire.style.setProperty('--fire-x', randomX);
+            avatarContainer.appendChild(fire);
+            setTimeout(() => fire.remove(), 1500);
+        }
+
+        function launchConfetti() {
+            const colors = ['#ff4081', '#ff1744', '#ffea00', '#00e676', '#00b0ff', '#aa00ff'];
+            const shapes = ['🎉', '✨', '💖', '⭐', '🌸', '🎈'];
+            for (let i = 0; i < 100; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.classList.add('confetti');
+                    
+                    if (Math.random() > 0.5) {
+                        confetti.innerText = shapes[Math.floor(Math.random() * shapes.length)];
+                    } else {
+                        confetti.style.background = colors[Math.floor(Math.random() * colors.length)];
+                        confetti.style.width = Math.random() * 10 + 6 + 'px';
+                        confetti.style.height = Math.random() * 10 + 6 + 'px';
+                        confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '0px';
+                    }
+                    
+                    confetti.style.left = Math.random() * 100 + 'vw';
+                    confetti.style.setProperty('--fall-duration', Math.random() * 2 + 2 + 's');
+                    confetti.style.setProperty('--drift-x', (Math.random() * 200 - 100) + 'px');
+                    confetti.style.setProperty('--confetti-size', Math.random() * 15 + 15 + 'px');
+                    
+                    document.body.appendChild(confetti);
+                    setTimeout(() => confetti.remove(), 4000);
+                }, i * 20);
+            }
+        }
+
+        function updateVisualEffects(val) {
+            if (val === 0) {
+                profilePic.style.setProperty('--shake-speed', '0s');
+                profilePic.style.setProperty('--fire-glow', '0px');
+                clearInterval(fireInterval);
+                fireInterval = null;
+                return;
+            }
+
+            let shakeSpeed = 0.6 - (val * 0.004);
+            profilePic.style.setProperty('--shake-speed', shakeSpeed + 's');
+
+            let glowSize = val * 0.25;
+            profilePic.style.setProperty('--fire-glow', glowSize + 'px');
+            
+            let glowColor = 'rgba(255, 64, 129, 0.4)';
+            if (val > 40) glowColor = 'rgba(255, 110, 0, 0.7)';
+            if (val > 74) glowColor = 'rgba(255, 23, 0, 0.9)';
+            profilePic.style.setProperty('--glow-color', glowColor);
+
+            clearInterval(fireInterval);
+            let spawnSpeed = 400 - (val * 3.3);
+            if(spawnSpeed < 70) spawnSpeed = 70; 
+            
+            fireInterval = setInterval(spawnFireEmoji, spawnSpeed);
+        }
+
+        slider.addEventListener('input', function() {
+            if (isAutoMoving) return;
+
+            const val = parseInt(this.value);
+            percentDisplay.innerText = val + '%';
+
+            updateVisualEffects(val);
+            playTickSound();
+            triggerHaptic(10);
+
+            percentDisplay.style.transform = 'scale(1.08)';
+            setTimeout(() => percentDisplay.style.transform = 'scale(1)', 50);
+
+            if (val >= 74) {
+                triggerAutoMove();
+                return;
+            }
+
+            let currentMilestone = milestones.find(m => val >= m.min && val <= m.max);
+            if (currentMilestone) {
+                statusDisplay.innerText = currentMilestone.status;
+            } else if (val === 0) {
+                statusDisplay.innerText = "حركي المؤشر عشان تقولي المجموع..";
+            }
+        });
+
+        const handleRelease = function() {
+            if (isAutoMoving) return;
+            const val = parseInt(slider.value);
+
+            let currentMilestone = milestones.find(m => val >= m.min && val <= m.max);
+            if (currentMilestone && val > 0) {
+                showPopup(currentMilestone.img, currentMilestone.title, false);
+            }
+        };
+
+        slider.addEventListener('change', handleRelease);
+        slider.addEventListener('touchend', handleRelease);
+
+        function triggerAutoMove() {
+            isAutoMoving = true;
+            slider.disabled = true;
+            let currentVal = parseInt(slider.value);
+            
+            playWhooshSound();
+            
+            let interval = setInterval(() => {
+                if (currentVal < 100) {
+                    currentVal++;
+                    slider.value = currentVal;
+                    percentDisplay.innerText = currentVal + '%';
+                    updateVisualEffects(currentVal);
+                    if(currentVal % 2 === 0) triggerHaptic(15);
+                } else {
+                    clearInterval(interval);
+                    triggerHaptic([100, 50, 100]); 
+                    launchConfetti(); 
+                    
+                    // عزف الموسيقى الرومانسية فوراً مع القفلة
+                    playRomanticMelody(); 
+                    
+                    const finalMilestone = milestones.find(m => m.max === 100);
+                    statusDisplay.innerText = finalMilestone.status;
+                    showPopup(finalMilestone.img, finalMilestone.title, true);
+                }
+            }, 20);
+        }
+
+        function showPopup(imgSrc, text, isFinal) {
+            popupImg.src = imgSrc;
+            popupText.innerText = text;
+            
+            if (isFinal) {
+                popupCloseBtn.innerText = "وأنا كمان ياروحي 💖";
+            } else {
+                popupCloseBtn.innerText = "تمام هختار صح 🫣";
+            }
+            
+            popup.style.display = 'flex';
+            setTimeout(() => {
+                popup.style.opacity = '1';
+                popup.querySelector('.popup-content').style.transform = 'scale(1)';
+                popup.querySelector('.popup-content').style.opacity = '1';
+            }, 10); 
+        }
+
+        function closePopup() {
+            popup.style.opacity = '0';
+            popup.querySelector('.popup-content').style.transform = 'scale(0.7)';
+            popup.querySelector('.popup-content').style.opacity = '0';
+            setTimeout(() => {
+                popup.style.display = 'none';
+            }, 300);
+        }
+    </script>
+</body>
+</html>
